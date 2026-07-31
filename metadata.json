@@ -1,0 +1,6 @@
+{
+  "name": "Sight Real Estate",
+  "description": "Minimalist full-screen interactive 3D virtual tour portal for luxury real estate properties by Sight Real Estate.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
