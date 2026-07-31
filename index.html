@@ -1,13 +1,454 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full w-full">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
+    <title>SIGHT | Client Residential Compounds</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cyanAccent: '#22d3ee',
+              darkBg: '#12181B',
+              darkCard: '#182026',
+              darkBorder: '#2C3B43'
+            }
+          }
+        }
+      }
+    </script>
+    <!-- React 18 and Babel CDNs for direct standalone single-file execution -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #12181B;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      }
+      iframe {
+        border: none;
+        width: 100%;
+        height: 100%;
+      }
+      .glow-cyan {
+        box-shadow: 0 0 15px rgba(34, 211, 238, 0.35);
+      }
+      .glow-cyan-sm {
+        box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+      }
+    </style>
   </head>
-  <body>
-    <div id="root"></div>
+  <body class="h-full w-full bg-[#12181B] text-white">
+    <div id="root" class="h-full w-full"></div>
+
+    <!-- Standalone Single File React Application Script -->
+    <script type="text/babel">
+      const { useState, useRef, useEffect } = React;
+
+      // Compounds Data (Main iframe: ab91bc67)
+      const COMPOUNDS = [
+        {
+          id: 'main-compound',
+          frameId: 'ab91bc67',
+          frameUrl: 'https://superspl.at/s?id=ab91bc67',
+          title: 'Main Client Residential Compound',
+          city: 'Malibu, California'
+        },
+        {
+          id: 'compound-1',
+          frameId: '692c4f91',
+          frameUrl: 'https://superspl.at/s?id=692c4f91',
+          title: 'Malibu Crest Client Compound',
+          city: 'Malibu, California'
+        },
+        {
+          id: 'compound-2',
+          frameId: '89e596ed',
+          frameUrl: 'https://superspl.at/s?id=89e596ed',
+          title: 'Red Mountain Alpine Compound',
+          city: 'Aspen, Colorado'
+        },
+        {
+          id: 'compound-3',
+          frameId: '9ae3b553',
+          frameUrl: 'https://superspl.at/s?id=9ae3b553',
+          title: 'Obsidian Lakefront Compound',
+          city: 'Austin, Texas'
+        }
+      ];
+
+      function SightSingleFileApp() {
+        const [activeCompound, setActiveCompound] = useState(COMPOUNDS[0]);
+        const [isLoading, setIsLoading] = useState(true);
+        const [iframeKey, setIframeKey] = useState(0);
+        const [copied, setCopied] = useState(false);
+        const [isModalOpen, setIsModalOpen] = useState(false);
+
+        // Form State
+        const [selectedId, setSelectedId] = useState(COMPOUNDS[0].id);
+        const [name, setName] = useState('');
+        const [email, setEmail] = useState('');
+        const [phone, setPhone] = useState('');
+        const [inquiryType, setInquiryType] = useState('Virtual Walkthrough');
+        const [message, setMessage] = useState('');
+        const [submitted, setSubmitted] = useState(false);
+
+        const containerRef = useRef(null);
+
+        useEffect(() => {
+          if (window.lucide) {
+            window.lucide.createIcons();
+          }
+        }, [activeCompound, isModalOpen, submitted, copied, isLoading]);
+
+        const handleSelectCompound = (compound) => {
+          if (compound.id !== activeCompound.id) {
+            setActiveCompound(compound);
+            setSelectedId(compound.id);
+            setIsLoading(true);
+          }
+        };
+
+        const handleReload = () => {
+          setIsLoading(true);
+          setIframeKey(prev => prev + 1);
+        };
+
+        const handleShare = () => {
+          navigator.clipboard.writeText(activeCompound.frameUrl);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        };
+
+        const handleToggleFullscreen = () => {
+          if (containerRef.current) {
+            if (!document.fullscreenElement) {
+              containerRef.current.requestFullscreen().catch(() => {});
+            } else {
+              document.exitFullscreen().catch(() => {});
+            }
+          }
+        };
+
+        const handleSubmitForm = (e) => {
+          e.preventDefault();
+          setSubmitted(true);
+        };
+
+        const handleCloseModal = () => {
+          setIsModalOpen(false);
+          setSubmitted(false);
+          setName('');
+          setEmail('');
+          setPhone('');
+          setMessage('');
+        };
+
+        return (
+          <div ref={containerRef} className="relative w-screen h-screen bg-[#12181B] text-white overflow-hidden select-none">
+            
+            {/* Loading Overlay */}
+            {isLoading && (
+              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#182026]/95 backdrop-blur-md transition-opacity duration-300">
+                <div className="w-10 h-10 rounded-full border-4 border-[#2C3B43] border-t-cyan-400 animate-spin mb-3 glow-cyan" />
+                <div className="text-xs font-mono text-cyan-400 tracking-widest uppercase animate-pulse">
+                  Loading Client Compound View...
+                </div>
+              </div>
+            )}
+
+            {/* Embedded 3D View - 100% Fullscreen Viewport */}
+            <iframe
+              key={`${activeCompound.frameId}-${iframeKey}`}
+              id="viewer"
+              src={activeCompound.frameUrl}
+              title={activeCompound.frameId}
+              width="100%"
+              height="100%"
+              allow="fullscreen; xr-spatial-tracking"
+              onLoad={() => setIsLoading(false)}
+              className="w-full h-full border-0 block bg-[#12181B]"
+            />
+
+            {/* Floating Top Bar */}
+            <header className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
+              
+              {/* Brand Logo & Client Tag */}
+              <div className="pointer-events-auto bg-[#182026]/90 backdrop-blur-md border border-[#2C3B43] rounded-full px-4 py-2 shadow-2xl flex items-center gap-3">
+                <div className="w-7 h-7 rounded-full bg-cyan-400 text-[#12181B] flex items-center justify-center font-bold text-xs shadow-sm glow-cyan-sm">
+                  S
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold tracking-wider text-xs sm:text-sm text-white">
+                    SIGHT
+                  </span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse glow-cyan-sm" />
+                  <span className="text-[10px] font-mono tracking-widest text-cyan-400 uppercase hidden sm:inline-block border-l border-[#2C3B43] pl-2.5">
+                    Client Residential Compounds
+                  </span>
+                </div>
+              </div>
+
+              {/* Viewport Control Buttons */}
+              <div className="pointer-events-auto flex items-center gap-2 bg-[#182026]/90 backdrop-blur-md border border-[#2C3B43] rounded-full p-1.5 shadow-2xl">
+                <button
+                  onClick={handleReload}
+                  className="p-2 rounded-full text-gray-300 hover:text-cyan-400 hover:bg-[#222E36] transition-colors"
+                  title="Reload Frame"
+                  id="reload-btn"
+                >
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+
+                <button
+                  onClick={handleShare}
+                  className="p-2 rounded-full text-gray-300 hover:text-cyan-400 hover:bg-[#222E36] transition-colors"
+                  title="Copy Link"
+                  id="share-btn"
+                >
+                  {copied ? <i data-lucide="check" class="w-4 h-4 text-cyan-400"></i> : <i data-lucide="share-2" class="w-4 h-4"></i>}
+                </button>
+
+                <button
+                  onClick={handleToggleFullscreen}
+                  className="p-2 rounded-full bg-[#222E36] hover:bg-[#2C3B43] text-gray-200 hover:text-cyan-400 transition-colors"
+                  title="Toggle Fullscreen"
+                  id="fullscreen-btn"
+                >
+                  <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                </button>
+
+                <div className="w-px h-4 bg-[#2C3B43] mx-0.5" />
+
+                <button
+                  onClick={() => setIsModalOpen(true)}
+                  className="p-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-[#12181B] transition-colors glow-cyan-sm"
+                  title="Inquire Compound"
+                  id="inquire-btn"
+                >
+                  <i data-lucide="message-square" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </header>
+
+            {/* Floating Selector Cards above Embedded View (NO text, NO names, NO photo images) */}
+            <div className="absolute bottom-6 left-0 right-0 z-20 flex flex-col items-center justify-center px-4 pointer-events-none gap-2">
+              
+              {/* Floating Pill Label */}
+              <div className="pointer-events-auto flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#182026]/80 backdrop-blur-md border border-cyan-400/30 text-[10px] font-mono font-medium text-cyan-400 tracking-widest uppercase shadow-lg">
+                <i data-lucide="building-2" class="w-3 h-3 text-cyan-400"></i>
+                <span>Client Residential Compounds</span>
+              </div>
+
+              {/* Floating Icon Cards */}
+              <div className="pointer-events-auto flex items-center gap-3 bg-[#182026]/70 backdrop-blur-lg border border-[#2C3B43]/80 p-2.5 rounded-2xl shadow-2xl max-w-full overflow-x-auto">
+                {COMPOUNDS.map((comp, idx) => {
+                  const isActive = comp.id === activeCompound.id;
+                  const icons = ['box', 'layers', 'compass', 'eye'];
+                  const iconName = icons[idx % 4];
+
+                  return (
+                    <button
+                      key={comp.id}
+                      onClick={() => handleSelectCompound(comp)}
+                      title={`Client Compound ${idx + 1}`}
+                      className={`group relative w-16 sm:w-20 h-16 sm:h-20 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all duration-300 ${
+                        isActive
+                          ? 'bg-[#182026] border-2 border-cyan-400 shadow-lg shadow-cyan-500/25 scale-105'
+                          : 'bg-[#182026]/80 hover:bg-[#222E36] border border-[#2C3B43] hover:border-cyan-400/60 opacity-80 hover:opacity-100'
+                      }`}
+                      id={`floating-card-${comp.frameId}`}
+                    >
+                      {/* Active LED */}
+                      <div className={`w-2 h-2 rounded-full transition-colors ${
+                        isActive ? 'bg-cyan-400 glow-cyan-sm animate-pulse' : 'bg-gray-500/40 group-hover:bg-cyan-400/50'
+                      }`} />
+
+                      {/* Minimalist Graphic Icon (NO text, NO names, NO photos) */}
+                      <i data-lucide={iconName} class={`w-5 h-5 transition-transform group-hover:scale-110 ${
+                        isActive ? 'text-cyan-400' : 'text-gray-300'
+                      }`}></i>
+
+                      {/* Frame Step Bars */}
+                      <div className="flex items-center gap-1">
+                        {[0, 1, 2, 3].map((stepIdx) => (
+                          <div 
+                            key={stepIdx} 
+                            className={`h-1 rounded-full transition-all ${
+                              stepIdx === idx 
+                                ? (isActive ? 'w-3 bg-cyan-400' : 'w-2 bg-gray-400') 
+                                : 'w-1 bg-gray-600/40'
+                            }`} 
+                          />
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Modal */}
+            {isModalOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+                <div className="relative w-full max-w-lg bg-[#182026] border border-[#2C3B43] text-white rounded-2xl shadow-2xl overflow-hidden p-6 sm:p-8">
+                  
+                  <button
+                    onClick={handleCloseModal}
+                    className="absolute top-4 right-4 p-2 rounded-full bg-[#222E36] text-gray-300 hover:text-white transition-colors"
+                  >
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                  </button>
+
+                  {submitted ? (
+                    <div className="text-center py-8 space-y-4">
+                      <div className="w-16 h-16 rounded-full bg-cyan-400/20 text-cyan-400 border border-cyan-400/40 flex items-center justify-center mx-auto glow-cyan-sm">
+                        <i data-lucide="check" class="w-8 h-8"></i>
+                      </div>
+                      <h3 className="text-2xl font-bold uppercase tracking-wider text-white">Inquiry Received</h3>
+                      <p className="text-xs sm:text-sm text-gray-300 max-w-sm mx-auto leading-relaxed">
+                        Thank you, <span className="text-cyan-400 font-semibold">{name || 'Valued Client'}</span>. A Sight Real Estate Private Advisory agent will contact you regarding <span className="text-cyan-400 font-semibold">{COMPOUNDS.find(c => c.id === selectedId)?.title}</span>.
+                      </p>
+                      <div className="pt-4">
+                        <button
+                          onClick={handleCloseModal}
+                          className="bg-cyan-400 hover:bg-cyan-300 text-[#12181B] font-semibold text-xs px-6 py-3 rounded-full transition-all uppercase tracking-wider glow-cyan-sm"
+                        >
+                          Return to Viewport
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSubmitForm} className="space-y-4">
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-400/15 border border-cyan-400/30 text-cyan-400 text-[10px] font-mono font-medium uppercase tracking-widest mb-2">
+                          <i data-lucide="building-2" class="w-3 h-3 text-cyan-400"></i>
+                          Client Residential Compounds
+                        </div>
+                        <h3 className="text-2xl font-bold uppercase tracking-wider text-white">Compound Advisory</h3>
+                        <p className="text-xs text-gray-300 mt-1">
+                          Direct consultation for client residential compound 3D spatial models.
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-mono uppercase tracking-wider text-gray-300 mb-1">
+                          Client Residential Compound
+                        </label>
+                        <select
+                          value={selectedId}
+                          onChange={(e) => setSelectedId(e.target.value)}
+                          className="w-full bg-[#222E36] border border-[#2C3B43] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                        >
+                          {COMPOUNDS.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.title} — {c.city}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setInquiryType('Virtual Walkthrough')}
+                          className={`py-2 px-3 rounded-full border text-center font-medium transition-colors uppercase tracking-wider text-[10px] ${
+                            inquiryType === 'Virtual Walkthrough'
+                              ? 'bg-cyan-400 text-[#12181B] border-cyan-400 font-bold'
+                              : 'bg-[#222E36] text-gray-300 border-[#2C3B43] hover:bg-[#2A3942]'
+                          }`}
+                        >
+                          Virtual Walkthrough
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setInquiryType('On-Site Visit Request')}
+                          className={`py-2 px-3 rounded-full border text-center font-medium transition-colors uppercase tracking-wider text-[10px] ${
+                            inquiryType === 'On-Site Visit Request'
+                              ? 'bg-cyan-400 text-[#12181B] border-cyan-400 font-bold'
+                              : 'bg-[#222E36] text-gray-300 border-[#2C3B43] hover:bg-[#2A3942]'
+                          }`}
+                        >
+                          On-Site Advisory
+                        </button>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-300 mb-1">Full Name</label>
+                        <input
+                          type="text"
+                          required
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="e.g. Eleanor Vance"
+                          className="w-full bg-[#222E36] border border-[#2C3B43] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs text-gray-300 mb-1">Email Address</label>
+                          <input
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="name@domain.com"
+                            className="w-full bg-[#222E36] border border-[#2C3B43] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs text-gray-300 mb-1">Phone Number</label>
+                          <input
+                            type="tel"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            placeholder="+1 (555) 000-0000"
+                            className="w-full bg-[#222E36] border border-[#2C3B43] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-gray-300 mb-1">Message or Specific Requests</label>
+                        <textarea
+                          rows={3}
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                          placeholder="Share any specific questions regarding client residential compound projects..."
+                          className="w-full bg-[#222E36] border border-[#2C3B43] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="w-full bg-cyan-400 hover:bg-cyan-300 text-[#12181B] font-bold text-xs py-3.5 rounded-full shadow-lg transition-all uppercase tracking-wider glow-cyan-sm"
+                      >
+                        Submit Compound Inquiry
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<SightSingleFileApp />);
+    </script>
+    <!-- Script tag for Vite React Entry point compatibility -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
